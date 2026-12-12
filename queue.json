@@ -407,8 +407,13 @@
   "video": "videos/ded_moroz_alisa.mp4",
   "caption": "captions/ded_moroz_alisa.txt",
   "yt_caption": "captions/ded_moroz_alisa_yt.txt",
-  "published": null,
-  "note": "разовая публикация 12.12 в 11:00 (cron-job.org, mode=force), после 18:20 11.12 (рилс 57)"
+  "published": "2026-12-12 18:46",
+  "note": "разовая публикация 12.12 в 11:00 (cron-job.org, mode=force), после 18:20 11.12 (рилс 57)",
+  "media_id": "18125001877965864",
+  "permalink": "https://www.instagram.com/reel/Dg2p-7mCJLT/",
+  "yt_id": "E-q19NJvB40",
+  "yt_published": "2026-12-12 18:46",
+  "yt_url": "https://youtube.com/shorts/E-q19NJvB40"
  },
  {
   "video": "videos/reel38_tree_before_after_v3.mp4",
