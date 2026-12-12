@@ -100,6 +100,24 @@ def upload(video: Path, caption: str):
         "offset": "0", "file_size": str(len(data))})
     if not r.get("success"):
         raise ApiError(f"Загрузка не удалась: {r}")
+    return wait_ready(cid)
+
+
+# Публичная ссылка на файл в репозитории (репозиторий открытый) — Instagram сам скачивает видео.
+RAW = "https://raw.githubusercontent.com/romandarkcox-hue/alina-reels/main/"
+
+
+def upload_by_url(video: Path, caption: str):
+    """Запасной путь: черновик по ссылке на видео. 12.12 поздравление Алисы ~30 раз отклонялось
+    при прямой загрузке, а по ссылке прошло с первого раза."""
+    url = RAW + video.relative_to(ROOT).as_posix()
+    c = call("POST", f"{IG_USER}/media", {
+        "media_type": "REELS", "video_url": url,
+        "caption": caption, "share_to_feed": "true"})
+    return wait_ready(c["id"])
+
+
+def wait_ready(cid):
     # 3. ждём обработки
     for _ in range(60):
         st = call("GET", cid, {"fields": "status_code,status"})
@@ -120,6 +138,12 @@ def publish(video: Path, caption: str, tries: int = 10):
             break
         except ApiError as e:
             print(f"Попытка {n}/{tries} не удалась: {e}", flush=True)
+        try:
+            cid = upload_by_url(video, caption)
+            print(f"Попытка {n}/{tries}: принято по ссылке", flush=True)
+            break
+        except ApiError as e:
+            print(f"Попытка {n}/{tries} по ссылке не удалась: {e}", flush=True)
             if n == tries:
                 raise SystemExit(f"Видео не загрузилось за {tries} попыток. Последняя ошибка: {e}")
             time.sleep(30)
