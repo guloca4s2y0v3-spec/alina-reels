@@ -419,8 +419,13 @@
   "video": "videos/ded_moroz_eva.mp4",
   "caption": "captions/ded_moroz_eva.txt",
   "yt_caption": "captions/ded_moroz_eva_yt.txt",
-  "published": null,
-  "note": "разовая публикация 13.12 в 11:00 (cron-job.org, mode=force), после 18:20 12.12 (рилс 38v3)"
+  "published": "2026-12-13 11:02",
+  "note": "разовая публикация 13.12 в 11:00 (cron-job.org, mode=force), после 18:20 12.12 (рилс 38v3)",
+  "media_id": "18118503416038438",
+  "permalink": "https://www.instagram.com/reel/Dg4ZwMGuPKi/",
+  "yt_id": "4yb-IHLaY3U",
+  "yt_published": "2026-12-13 11:02",
+  "yt_url": "https://youtube.com/shorts/4yb-IHLaY3U"
  },
  {
   "video": "videos/reel38_tree_before_after_v3.mp4",
