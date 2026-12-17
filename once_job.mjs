@@ -8,7 +8,7 @@ for (const env of [join(here, ".env"), join(here, "..", "khl-reels", ".env")]) i
 const [title, y, mo, d, h, mi] = process.argv.slice(2);
 const pad = (x) => String(x).padStart(2, "0");
 const body = { job: {
-  url: "https://api.github.com/repos/romandarkcox-hue/alina-reels/actions/workflows/publish.yml/dispatches",
+  url: "https://api.github.com/repos/guloca4s2y0v3-spec/alina-reels/actions/workflows/publish.yml/dispatches",
   title, enabled: true, saveResponses: true, requestMethod: 1,
   schedule: { timezone: "Europe/Moscow", expiresAt: Number(`${y}${pad(mo)}${pad(d)}${pad(+h + 1)}0000`),
               hours: [+h], minutes: [+mi], mdays: [+d], months: [+mo], wdays: [-1] },

@@ -19,7 +19,7 @@ for (const env of [join(here, ".env"), join(here, "..", "khl-reels", ".env")]) {
 }
 
 const API = "https://api.cron-job.org";
-const REPO = "romandarkcox-hue/alina-reels";
+const REPO = "guloca4s2y0v3-spec/alina-reels";
 const POST = 1; // код метода POST в API cron-job.org
 
 const JOBS = [

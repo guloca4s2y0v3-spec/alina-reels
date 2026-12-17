@@ -104,7 +104,7 @@ def upload(video: Path, caption: str):
 
 
 # Публичная ссылка на файл в репозитории (репозиторий открытый) — Instagram сам скачивает видео.
-RAW = "https://raw.githubusercontent.com/romandarkcox-hue/alina-reels/main/"
+RAW = "https://raw.githubusercontent.com/guloca4s2y0v3-spec/alina-reels/main/"
 
 
 def upload_by_url(video: Path, caption: str):
