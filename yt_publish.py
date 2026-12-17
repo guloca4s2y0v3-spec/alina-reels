@@ -4,6 +4,7 @@
   py -I yt_publish.py check                       — проверить доступ к каналу
   py -I yt_publish.py file VIDEO CAPTION [--privacy public|private|unlisted]
   py -I yt_publish.py next [--dry-run]            — первый рилс очереди, который ещё не на YouTube
+  py -I yt_publish.py slot [--dry-run]            — следующий рилс, если в текущем окне (до/после 18:00) ещё ничего не вышло
   py -I yt_publish.py today [--dry-run]           — рилс, вышедший сегодня в Instagram (если его ещё нет на YouTube)
   py -I yt_publish.py status VIDEO_ID             — статус загруженного ролика
 """
@@ -98,7 +99,7 @@ def tg(text):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("cmd", choices=["check", "file", "next", "today", "status"])
+    p.add_argument("cmd", choices=["check", "file", "next", "today", "slot", "status"])
     p.add_argument("args", nargs="*")
     p.add_argument("--privacy", default="public", choices=["public", "private", "unlisted"])
     p.add_argument("--dry-run", action="store_true")
@@ -131,6 +132,16 @@ def main():
         if not item:
             print(f"YouTube: на сегодня ({today}) загружать нечего"); return
     else:
+        if a.cmd == "slot":
+            # С 17.12.2026 Алина публикуется только на YouTube: два окна в день — до 18:00 и после 18:00 МСК.
+            # Если в текущем окне ролик уже вышел, запасной запуск ничего не делает.
+            now = datetime.now(MSK)
+            day = now.strftime("%Y-%m-%d")
+            evening = now.hour >= 18
+            done = [i for i in q if (i.get("yt_published") or "").startswith(day)
+                    and (int(i["yt_published"][11:13]) >= 18) == evening]
+            if done:
+                print("YouTube: в этом окне уже вышел", done[-1]["video"]); return
         item = next((i for i in q if not i.get("yt_id")), None)
         if not item:
             print("В очереди нет рилсов для YouTube"); return
