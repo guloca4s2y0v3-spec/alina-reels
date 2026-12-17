@@ -1,4 +1,4 @@
-# Два рилса Алины в день (13:10 и 18:20 МСК) в YouTube Shorts (Instagram отключён 17.12.2026) — на серверах GitHub (компьютер не нужен).
+# Два рилса Алины в день (13:10 и 18:20 МСК) в Instagram и YouTube Shorts — на серверах GitHub (компьютер не нужен).
 # Расписание GitHub бывает с опозданием или пропуском, поэтому запасные попытки в :07 и :37
 # (дневной — до 17:37, вечерний — до 22:37). Если в этом окне рилс уже вышел — запуск сразу заканчивается.
 name: publish
@@ -29,6 +29,7 @@ jobs:
     permissions:
       contents: write
     env:
+      IG_PAGE_TOKEN: ${{ secrets.IG_PAGE_TOKEN }}
       YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
       YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
       YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
@@ -42,17 +43,28 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Публикация на YouTube
+      - name: Публикация в Instagram
+        id: ig
+        continue-on-error: true
         run: |
           # свежая очередь: запасной запуск должен видеть, что основной уже выложил рилс
           git fetch -q origin main && git reset -q --hard origin/main
           MODE="${{ inputs.mode }}"
           case "$MODE" in
-            check) python yt_publish.py check ;;
-            dry-run) python yt_publish.py slot --dry-run ;;
-            force) python yt_publish.py next ;;
-            *) python yt_publish.py slot ;;
+            check) python ig_publish.py check ;;
+            dry-run) python ig_publish.py next --dry-run ;;
+            force) python ig_publish.py next --force ;;
+            *) python ig_publish.py next ;;
           esac
+
+      - name: YouTube Shorts
+        if: always() && inputs.mode != 'check'
+        run: |
+          # сначала тот же рилс, что сегодня вышел в Instagram; если Instagram не сработал —
+          # следующий рилс очереди, но не больше одного в окне (до/после 18:00 МСК)
+          if [ "${{ inputs.mode }}" = "dry-run" ]; then python yt_publish.py today --dry-run; exit 0; fi
+          python yt_publish.py today
+          python yt_publish.py slot
 
       - name: Записать, что вышло
         if: always()
@@ -68,4 +80,4 @@ jobs:
       - name: Сообщить о сбое в бота
         if: failure()
         run: |
-          python tg_send.py --caption "⚠️ YouTube Алины: публикация не прошла. Журнал: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          python tg_send.py --caption "⚠️ Instagram Алины: публикация не прошла. Журнал: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
