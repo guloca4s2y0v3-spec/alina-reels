@@ -13,7 +13,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-QUEUE = HERE / "queue.json"
+RERUN = os.environ.get("ALINA_QUEUE") == "rerun"  # повторы в 21:00, см. ig_publish.py
+QUEUE = HERE / ("rerun.json" if RERUN else "queue.json")
 MSK = timezone(timedelta(hours=3))
 CATEGORY = "27"  # Образование
 
@@ -139,7 +140,7 @@ def main():
             day = now.strftime("%Y-%m-%d")
             evening = now.hour >= 18
             done = [i for i in q if (i.get("yt_published") or "").startswith(day)
-                    and (int(i["yt_published"][11:13]) >= 18) == evening]
+                    and (RERUN or (int(i["yt_published"][11:13]) >= 18) == evening)]
             if done:
                 print("YouTube: в этом окне уже вышел", done[-1]["video"]); return
         item = next((i for i in q if not i.get("yt_id")), None)

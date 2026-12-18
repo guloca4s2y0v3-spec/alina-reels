@@ -22,13 +22,16 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-QUEUE = ROOT / "queue.json"
+# С 18.12.2026 третья публикация в день — повтор старых рилсов с новой подписью в 21:00 МСК,
+# отдельная очередь rerun.json (переменная окружения ALINA_QUEUE=rerun).
+RERUN = os.environ.get("ALINA_QUEUE") == "rerun"
+QUEUE = ROOT / ("rerun.json" if RERUN else "queue.json")
 API = "https://graph.facebook.com/v21.0"
 IG_USER = "17841480762700707"  # @sokolova.aalina — только сюда
 MSK = timezone(timedelta(hours=3))  # Москва, без перехода на летнее время
 # Два рилса в день: дневной (основной запуск 13:10) и вечерний (18:20), с 01.12.2026. Окно = с какого по какой час
 # можно выкладывать этот рилс, если GitHub запустил расписание с опозданием.
-SLOTS = [(13, 18), (18, 23)]
+SLOTS = [(21, 24)] if RERUN else [(13, 18), (18, 21)]
 # Пропустить окно: строки «ГГГГ-ММ-ДД ЧЧ» (ЧЧ — начало окна) в skip_slots.txt
 SKIP = ROOT / "skip_slots.txt"
 
@@ -191,7 +194,8 @@ def main():
     if not item:
         print("Очередь пуста")
         if not a.dry_run:
-            tg("Instagram Алины: очередь рилсов пуста, пришлите новые ролики 🙂")
+            tg("Instagram Алины: очередь повторов (21:00) пуста" if RERUN
+               else "Instagram Алины: очередь рилсов пуста, пришлите новые ролики 🙂")
         return
     video, caption = ROOT / item["video"], (ROOT / item["caption"]).read_text(encoding="utf-8").strip()
     if a.dry_run:
@@ -208,7 +212,7 @@ def main():
     save_queue(q)
     left = sum(1 for it in q if not it.get("published"))
     print(f"Опубликовано: {link} (в очереди ещё {left})")
-    tg(f"✅ Instagram: опубликован рилс {video.stem}\n{link}\nВ очереди ещё: {left}")
+    tg(f"✅ Instagram: {'повтор' if RERUN else 'опубликован'} рилс {video.stem}\n{link}\nВ очереди ещё: {left}")
 
 
 if __name__ == "__main__":

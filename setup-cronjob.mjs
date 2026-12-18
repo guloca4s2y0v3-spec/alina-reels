@@ -25,6 +25,7 @@ const POST = 1; // код метода POST в API cron-job.org
 const JOBS = [
   { title: "Алина: публикация 13:10", hours: [13], minutes: [10] },
   { title: "Алина: публикация 18:20", hours: [18], minutes: [20] },
+  { title: "Алина: повтор 21:00", hours: [21], minutes: [0], queue: "rerun" },
 ];
 
 const key = process.env.CRONJOB_API_KEY;
@@ -63,7 +64,7 @@ const jobBody = (job) => ({
       Accept: "application/vnd.github+json",
       "X-GitHub-Api-Version": "2022-11-28",
     },
-    body: JSON.stringify({ ref: "main", inputs: { mode: "next" } }),
+    body: JSON.stringify({ ref: "main", inputs: { mode: "next", queue: job.queue || "main" } }),
   },
   // Письмо на почту аккаунта, если GitHub перестал принимать запуск (например, истёк токен).
   notification: { onFailure: true, onSuccess: false, onDisable: true },

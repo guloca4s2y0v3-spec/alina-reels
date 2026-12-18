@@ -1,0 +1,52 @@
+[
+ {
+  "video": "videos/reel01_halloween_v2.mp4",
+  "caption": "captions/rerun/reel01_halloween.txt",
+  "published": null
+ },
+ {
+  "video": "videos/reel02_tractor.mp4",
+  "caption": "captions/rerun/reel02_tractor.txt",
+  "published": null
+ },
+ {
+  "video": "videos/reel03_gnome.mp4",
+  "caption": "captions/rerun/reel03_gnome.txt",
+  "published": null
+ },
+ {
+  "video": "videos/reel04_astronaut.mp4",
+  "caption": "captions/rerun/reel04_astronaut.txt",
+  "published": null
+ },
+ {
+  "video": "videos/reel05_cow.mp4",
+  "caption": "captions/rerun/reel05_cow.txt",
+  "published": null
+ },
+ {
+  "video": "videos/reel06_halloween_cat.mp4",
+  "caption": "captions/rerun/reel06_halloween_cat.txt",
+  "published": null
+ },
+ {
+  "video": "videos/reel07_vampire.mp4",
+  "caption": "captions/rerun/reel07_vampire.txt",
+  "published": null
+ },
+ {
+  "video": "videos/reel08_poison_apple.mp4",
+  "caption": "captions/rerun/reel08_poison_apple.txt",
+  "published": null
+ },
+ {
+  "video": "videos/reel09_hedgehog.mp4",
+  "caption": "captions/rerun/reel09_hedgehog.txt",
+  "published": null
+ },
+ {
+  "video": "videos/reel10_dino_seven.mp4",
+  "caption": "captions/rerun/reel10_dino_seven.txt",
+  "published": null
+ }
+]

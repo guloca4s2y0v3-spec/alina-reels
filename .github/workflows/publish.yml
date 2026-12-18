@@ -1,6 +1,6 @@
-# Два рилса Алины в день (13:10 и 18:20 МСК) в Instagram и YouTube Shorts — на серверах GitHub (компьютер не нужен).
+# Два рилса Алины в день (13:10 и 18:20 МСК) + повтор старого рилса с новой подписью в 21:00 (очередь rerun.json) в Instagram и YouTube Shorts — на серверах GitHub (компьютер не нужен).
 # Расписание GitHub бывает с опозданием или пропуском, поэтому запасные попытки в :07 и :37
-# (дневной — до 17:37, вечерний — до 22:37). Если в этом окне рилс уже вышел — запуск сразу заканчивается.
+# (дневной — до 17:37, вечерний — до 20:37, повтор — до 23:37). Если в этом окне рилс уже вышел — запуск сразу заканчивается.
 name: publish
 
 on:
@@ -10,13 +10,20 @@ on:
     - cron: "7,37 11-14 * * *"   # … 14:07 … 17:37 МСК (GitHub часто теряет запуски)
     - cron: "20 15 * * *"        # 18:20 МСК — вечерний рилс
     - cron: "50 15 * * *"        # запасные: 18:50 …
-    - cron: "7,37 16-19 * * *"   # … 19:07 … 22:37 МСК
+    - cron: "7,37 16-17 * * *"   # … 19:07 … 20:37 МСК
+    - cron: "0 18 * * *"         # 21:00 МСК — повтор старого рилса
+    - cron: "30 18 * * *"        # запасные: 21:30 …
+    - cron: "7,37 19-20 * * *"   # … 22:07 … 23:37 МСК
   workflow_dispatch:
     inputs:
       mode:
         description: "next | dry-run | check | force"
         required: true
         default: dry-run
+      queue:
+        description: "main | rerun (повторы 21:00) | auto — по времени"
+        required: false
+        default: auto
 
 concurrency:
   group: publish
@@ -38,6 +45,16 @@ jobs:
       PYTHONIOENCODING: utf-8
     steps:
       - uses: actions/checkout@v4
+
+      - name: Какая очередь
+        run: |
+          Q="${{ inputs.queue }}"
+          if [ -z "$Q" ] || [ "$Q" = "auto" ]; then
+            H=$(TZ=Europe/Moscow date +%H)
+            if [ "$H" -ge 21 ]; then Q=rerun; else Q=main; fi
+          fi
+          echo "Очередь: $Q"
+          [ "$Q" = "rerun" ] && echo "ALINA_QUEUE=rerun" >> "$GITHUB_ENV" || true
 
       - uses: actions/setup-python@v5
         with:
@@ -69,10 +86,10 @@ jobs:
       - name: Записать, что вышло
         if: always()
         run: |
-          if ! git diff --quiet queue.json; then
+          if ! git diff --quiet queue.json rerun.json; then
             git config user.name "alina-bot"
             git config user.email "alina-bot@users.noreply.github.com"
-            git add queue.json
+            git add queue.json rerun.json
             git commit -q -m "Опубликован рилс $(date -u +%F)"
             git push -q
           fi
