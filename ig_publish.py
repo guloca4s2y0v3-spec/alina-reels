@@ -192,10 +192,9 @@ def main():
             return
     item = next((it for it in q if not it.get("published")), None)
     if not item:
+        # Уведомление в Telegram о пустой очереди отключено 24.12.2026 по просьбе владельца
+        # (приходило на каждый запасной запуск, т.е. каждые полчаса).
         print("Очередь пуста")
-        if not a.dry_run:
-            tg("Instagram Алины: очередь повторов (21:00) пуста" if RERUN
-               else "Instagram Алины: очередь рилсов пуста, пришлите новые ролики 🙂")
         return
     video, caption = ROOT / item["video"], (ROOT / item["caption"]).read_text(encoding="utf-8").strip()
     if a.dry_run:
